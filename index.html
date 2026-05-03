@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>曹江波的成长日记 🐱</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --pink: #e75480;
+      --pink-light: #ffd6e7;
+      --pink-bg: #fff0f6;
+      --orange: #ff9f43;
+      --blue: #54a0ff;
+      --green: #1dd1a1;
+      --text: #3d3d3d;
+      --muted: #aaa;
+      --card-shadow: 0 4px 20px rgba(231,84,128,0.10);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: linear-gradient(160deg, #fff5fa 0%, #f0f4ff 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: linear-gradient(135deg, #e75480, #ff9a9e);
+      color: white;
+      text-align: center;
+      padding: 32px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-header::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      top: -60px; right: -40px;
+    }
+    .app-header::after {
+      content: '';
+      position: absolute;
+      width: 120px; height: 120px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+      bottom: -40px; left: 20px;
+    }
+    .cat-avatar {
+      width: 72px; height: 72px;
+      background: white;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      position: relative; z-index: 1;
+    }
+    .app-header h1 { font-size: 1.6rem; font-weight: 700; position: relative; z-index: 1; }
+    .app-header p { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; position: relative; z-index: 1; }
+
+    /* ── Tabs ── */
+    .tab-bar {
+      display: flex;
+      background: white;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 14px 4px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn .tab-icon { font-size: 1.3rem; }
+    .tab-btn.active {
+      color: var(--pink);
+      border-bottom-color: var(--pink);
+      font-weight: 600;
+    }
+
+    /* ── Content ── */
+    .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--pink);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Form Elements ── */
+    .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .form-row > * { flex: 1; margin-bottom: 0; }
+
+    input[type=text], input[type=date], input[type=number],
+    textarea, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #f0d6e7;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      outline: none;
+      background: #fafafa;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+      appearance: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--pink);
+      background: white;
+    }
+    textarea { height: 90px; resize: vertical; margin-bottom: 0; }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23e75480' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+    .field-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .field-group { margin-bottom: 12px; }
+
+    /* Photo upload */
+    .photo-upload-area {
+      border: 2px dashed #ffd6e7;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .photo-upload-area:hover { border-color: var(--pink); background: var(--pink-bg); }
+    .photo-upload-area input[type=file] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      width: 100%; height: 100%; border: none; padding: 0; background: none;
+    }
+    .photo-upload-area .upload-icon { font-size: 2rem; }
+    .photo-upload-area p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .photo-preview {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .photo-preview img {
+      width: 80px; height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--pink-light);
+    }
+    .photo-preview .remove-photo {
+      position: relative;
+    }
+    .photo-preview .remove-photo::after {
+      content: '×';
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 18px; height: 18px;
+      background: var(--pink);
+      color: white;
+      border-radius: 50%;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      line-height: 18px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #e75480, #ff758c);
+      color: white;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      width: 100%;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.5px;
+    }
+    .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: background 0.15s;
+    }
+    .btn-icon:hover { background: #fee; color: #e75480; }
+
+    /* ── Record Items ── */
+    .record-list { margin-top: 4px; }
+
+    .diary-item {
+      background: var(--pink-bg);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .diary-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .diary-date {
+      font-size: 0.78rem;
+      color: var(--pink);
+      font-weight: 600;
+      background: white;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .diary-text {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .diary-photos {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+    }
+    .diary-photos img {
+      width: 90px; height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .diary-photos img:hover { transform: scale(1.04); }
+
+    /* Weight items */
+    .health-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f0fbf8;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .health-weight-badge {
+      background: var(--green);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .health-meta { flex: 1; min-width: 0; }
+    .health-meta .h-date { font-size: 0.78rem; color: var(--muted); }
+    .health-meta .h-note { font-size: 0.88rem; color: var(--text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Reminder items */
+    .reminder-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      border-left: 4px solid transparent;
+    }
+    .reminder-item.vaccine { background: #fff8ee; border-left-color: var(--orange); }
+    .reminder-item.checkup { background: #edf4ff; border-left-color: var(--blue); }
+    .reminder-item.other  { background: var(--pink-bg); border-left-color: var(--pink); }
+    .reminder-item.past   { opacity: 0.55; }
+
+    .reminder-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .reminder-meta { flex: 1; min-width: 0; }
+    .reminder-meta .r-note { font-size: 0.92rem; font-weight: 600; }
+    .reminder-meta .r-date { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .reminder-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-upcoming { background: #e8fff6; color: var(--green); }
+    .badge-today    { background: #fff0d0; color: var(--orange); }
+    .badge-past     { background: #f0f0f0; color: #aaa; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 8px; }
+    .empty-state p { font-size: 0.88rem; }
+
+    /* Chart */
+    .chart-wrap { position: relative; height: 200px; }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+    }
+    .stat-card .stat-icon { font-size: 1.4rem; }
+    .stat-card .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--pink); margin: 4px 0 2px; }
+    .stat-card .stat-label { font-size: 0.7rem; color: var(--muted); }
+
+    /* Reminder countdown badge */
+    .days-badge {
+      text-align: right;
+      font-size: 0.7rem;
+    }
+
+    /* Section title */
+    .section-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+      margin-bottom: 6px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
+    .lightbox-close {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      font-size: 1.4rem;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #3d3d3d;
+      color: white;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 2000;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Divider */
+    .divider { height: 1px; background: #f0d6e7; margin: 12px 0; }
+
+    /* Reminder filter */
+    .filter-row {
+      display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 5px 14px;
+      border: 1.5px solid #f0d6e7;
+      border-radius: 20px;
+      background: white;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .filter-btn.active { background: var(--pink); border-color: var(--pink); color: white; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="app-header">
+  <div class="cat-avatar">🐱</div>
+  <h1>曹江波的成长日记</h1>
+  <p>记录每一个可爱瞬间 ✨</p>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button type="button" class="tab-btn active" onclick="switchTab('diary', this)">
+    <span class="tab-icon">📔</span>成长日记
+  </button>
+  <button type="button" class="tab-btn" onclick="switchTab('health', this)">
+    <span class="tab-icon">⚖️</span>健康记录
+  </button>
+  <button type="button" class="tab-btn" onclick="switchTab('reminder', this)">
+    <span class="tab-icon">💉</span>疫苗提醒
+  </button>
+</div>
+
+<div class="content">
+
+  <!-- ══ 日记 ══ -->
+  <div id="diary" class="section active">
+    <div class="card">
+      <div class="card-title">📝 写一篇日记</div>
+      <div class="field-group">
+        <div class="field-label">日期</div>
+        <input type="date" id="diary-date">
+      </div>
+      <div class="field-group">
+        <div class="field-label">今天发生了什么？</div>
+        <textarea id="diary-content" placeholder="今天曹江波做了什么可爱的事？…"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">添加照片（可多选）</div>
+        <div class="photo-upload-area" id="photo-drop">
+          <div class="photo-preview" id="photo-preview"></div>
+          <div class="upload-icon">📷</div>
+          <p>点击选择照片</p>
+          <input type="file" id="diary-photos" accept="image/*" multiple onchange="handlePhotos(this)">
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="saveDiary()">保存日记 🐾</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📖 历史日记
+        <span class="section-meta" id="diary-count" style="margin-left:auto;font-weight:normal;"></span>
+      </div>
+      <div class="record-list" id="diary-list">
+        <div class="empty-state"><div class="empty-icon">🌸</div><p>还没有日记，快记录第一条吧！</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 健康 ══ -->
+  <div id="health" class="section">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">⚖️</div>
+        <div class="stat-val" id="stat-latest">--</div>
+        <div class="stat-label">最新体重 kg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-val" id="stat-max">--</div>
+        <div class="stat-label">最高体重 kg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📉</div>
+        <div class="stat-val" id="stat-min">--</div>
+        <div class="stat-label">最低体重 kg</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ 记录体重</div>
+      <div class="form-row">
+        <div class="field-group">
+          <div class="field-label">日期</div>
+          <input type="date" id="health-date">
+        </div>
+        <div class="field-group">
+          <div class="field-label">体重 (kg)</div>
+          <input type="number" id="health-weight" placeholder="如 4.5" step="0.01" min="0" max="30">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">健康备注</div>
+        <input type="text" id="health-note" placeholder="例：今天食欲很好，毛发光亮">
+      </div>
+      <button type="button" class="btn-primary" onclick="saveHealth()">保存记录 💚</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 体重趋势</div>
+      <div class="chart-wrap">
+        <canvas id="weight-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 历史记录</div>
+      <div class="record-list" id="health-list">
+        <div class="empty-state"><div class="empty-icon">🌿</div><p>还没有健康记录</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 提醒 ══ -->
+  <div id="reminder" class="section">
+    <div class="card">
+      <div class="card-title">🔔 添加提醒</div>
+      <div class="form-row">
+        <div class="field-group">
+          <div class="field-label">类型</div>
+          <select id="reminder-type">
+            <option value="vaccine">💉 疫苗</option>
+            <option value="checkup">🏥 看诊</option>
+            <option value="other">📌 其他</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">日期</div>
+          <input type="date" id="reminder-date">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">备注</div>
+        <input type="text" id="reminder-note" placeholder="例：三联疫苗加强针、年度体检">
+      </div>
+      <button type="button" class="btn-primary" onclick="saveReminder()">添加提醒 ⏰</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 提醒列表</div>
+      <div class="filter-row">
+        <button type="button" class="filter-btn active" onclick="setFilter('all', this)">全部</button>
+        <button type="button" class="filter-btn" onclick="setFilter('upcoming', this)">即将到来</button>
+        <button type="button" class="filter-btn" onclick="setFilter('vaccine', this)">💉 疫苗</button>
+        <button type="button" class="filter-btn" onclick="setFilter('checkup', this)">🏥 看诊</button>
+      </div>
+      <div class="record-list" id="reminder-list">
+        <div class="empty-state"><div class="empty-icon">🔔</div><p>还没有提醒</p></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Helpers ────────────────────────────────
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('diary-date').value = today;
+document.getElementById('health-date').value = today;
+document.getElementById('reminder-date').value = today;
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s ?? '';
+  return d.innerHTML;
+}
+function getData(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }
+function saveData(k, d) { localStorage.setItem(k, JSON.stringify(d)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  return `${y}年${m}月${day}日`;
+}
+
+function daysFromToday(dateStr) {
+  const t = new Date(today);
+  const d = new Date(dateStr);
+  return Math.round((d - t) / 86400000);
+}
+
+// ── Tabs ───────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'health') renderWeightChart();
+}
+
+// ── Photos ─────────────────────────────────
+let pendingPhotos = []; // base64 strings
+
+function handlePhotos(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      pendingPhotos.push(e.target.result);
+      renderPhotoPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderPhotoPreview() {
+  const wrap = document.getElementById('photo-preview');
+  wrap.innerHTML = pendingPhotos.map((src, i) => `
+    <div class="remove-photo" onclick="removePhoto(${i})">
+      <img src="${src}" alt="">
+    </div>`).join('');
+}
+
+function removePhoto(i) {
+  pendingPhotos.splice(i, 1);
+  renderPhotoPreview();
+}
+
+// ── Diary ──────────────────────────────────
+function saveDiary() {
+  const date = document.getElementById('diary-date').value;
+  const content = document.getElementById('diary-content').value.trim();
+  if (!content) { showToast('请写点什么吧 ✍️'); return; }
+  const records = getData('diary');
+  records.unshift({ id: Date.now(), date, content, photos: [...pendingPhotos] });
+  saveData('diary', records);
+  document.getElementById('diary-content').value = '';
+  pendingPhotos = [];
+  renderPhotoPreview();
+  renderDiary();
+  showToast('日记已保存 🐾');
+}
+
+function deleteDiary(id) {
+  const records = getData('diary').filter(r => r.id !== id);
+  saveData('diary', records);
+  renderDiary();
+  showToast('已删除');
+}
+
+function renderDiary() {
+  const records = getData('diary');
+  const el = document.getElementById('diary-list');
+  const countEl = document.getElementById('diary-count');
+  countEl.textContent = records.length ? `共 ${records.length} 篇` : '';
+  if (!records.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🌸</div><p>还没有日记，快记录第一条吧！</p></div>';
+    return;
+  }
+  el.innerHTML = records.map(r => `
+    <div class="diary-item">
+      <div class="diary-item-header">
+        <span class="diary-date">📅 ${formatDate(r.date)}</span>
+        <button type="button" class="btn-icon" onclick="deleteDiary(${r.id})" title="删除">🗑️</button>
+      </div>
+      <div class="diary-text">${escapeHtml(r.content)}</div>
+      ${r.photos && r.photos.length ? `
+        <div class="diary-photos">
+          ${r.photos.map(src => `<img src="${src}" loading="lazy" onclick="openLightbox('${src.replace(/'/g, "\\'")}')">`).join('')}
+        </div>` : ''}
+    </div>`).join('');
+}
+
+// ── Health ─────────────────────────────────
+function saveHealth() {
+  const date = document.getElementById('health-date').value;
+  const weight = parseFloat(document.getElementById('health-weight').value);
+  const note = document.getElementById('health-note').value.trim();
+  if (!weight || weight <= 0) { showToast('请输入有效体重！'); return; }
+  const records = getData('health');
+  records.unshift({ id: Date.now(), date, weight, note });
+  saveData('health', records);
+  document.getElementById('health-weight').value = '';
+  document.getElementById('health-note').value = '';
+  renderHealth();
+  renderWeightChart();
+  showToast('健康记录已保存 💚');
+}
+
+function deleteHealth(id) {
+  const records = getData('health').filter(r => r.id !== id);
+  saveData('health', records);
+  renderHealth();
+  renderWeightChart();
+  showToast('已删除');
+}
+
+function renderHealth() {
+  const records = getData('health');
+  const el = document.getElementById('health-list');
+  if (!records.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🌿</div><p>还没有健康记录</p></div>';
+    document.getElementById('stat-latest').textContent = '--';
+    document.getElementById('stat-max').textContent = '--';
+    document.getElementById('stat-min').textContent = '--';
+    return;
+  }
+  const weights = records.map(r => r.weight);
+  document.getElementById('stat-latest').textContent = records[0].weight;
+  document.getElementById('stat-max').textContent = Math.max(...weights);
+  document.getElementById('stat-min').textContent = Math.min(...weights);
+
+  el.innerHTML = records.map(r => `
+    <div class="health-item">
+      <div class="health-weight-badge">${r.weight} kg</div>
+      <div class="health-meta">
+        <div class="h-date">📅 ${formatDate(r.date)}</div>
+        <div class="h-note">${r.note ? escapeHtml(r.note) : '<span style="color:#ccc">无备注</span>'}</div>
+      </div>
+      <button type="button" class="btn-icon" onclick="deleteHealth(${r.id})" title="删除">🗑️</button>
+    </div>`).join('');
+}
+
+// ── Weight Chart ───────────────────────────
+let weightChart = null;
+
+function renderWeightChart() {
+  const records = [...getData('health')].sort((a, b) => a.date.localeCompare(b.date));
+  const labels = records.map(r => r.date.slice(5));
+  const data = records.map(r => r.weight);
+
+  const ctx = document.getElementById('weight-chart').getContext('2d');
+  if (weightChart) { weightChart.destroy(); }
+
+  if (!data.length) {
+    weightChart = null;
+    return;
+  }
+
+  weightChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '体重 (kg)',
+        data,
+        borderColor: '#e75480',
+        backgroundColor: 'rgba(231,84,128,0.1)',
+        tension: 0.35,
+        fill: true,
+        pointBackgroundColor: '#e75480',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y} kg`
+          }
+        }
+      },
+      scales: {
+        y: {
+          grid: { color: '#f5e0ea' },
+          ticks: { font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 }, maxTicksLimit: 8 }
+        }
+      }
+    }
+  });
+}
+
+// ── Reminder ───────────────────────────────
+let reminderFilter = 'all';
+
+function setFilter(f, btn) {
+  reminderFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReminder();
+}
+
+const typeInfo = {
+  vaccine: { label: '💉 疫苗', icon: '💉' },
+  checkup: { label: '🏥 看诊', icon: '🏥' },
+  other:   { label: '📌 其他', icon: '📌' },
+};
+
+function saveReminder() {
+  const type = document.getElementById('reminder-type').value;
+  const date = document.getElementById('reminder-date').value;
+  const note = document.getElementById('reminder-note').value.trim();
+  if (!note) { showToast('请填写备注说明！'); return; }
+  const records = getData('reminder');
+  records.push({ id: Date.now(), type, date, note });
+  records.sort((a, b) => a.date.localeCompare(b.date));
+  saveData('reminder', records);
+  document.getElementById('reminder-note').value = '';
+  renderReminder();
+  showToast('提醒已添加 ⏰');
+}
+
+function deleteReminder(id) {
+  const records = getData('reminder').filter(r => r.id !== id);
+  saveData('reminder', records);
+  renderReminder();
+  showToast('已删除');
+}
+
+function renderReminder() {
+  let records = getData('reminder');
+  records.sort((a, b) => a.date.localeCompare(b.date));
+
+  if (reminderFilter === 'upcoming') {
+    records = records.filter(r => daysFromToday(r.date) >= 0);
+  } else if (reminderFilter === 'vaccine' || reminderFilter === 'checkup') {
+    records = records.filter(r => r.type === reminderFilter);
+  }
+
+  const el = document.getElementById('reminder-list');
+  if (!records.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔔</div><p>暂无提醒</p></div>';
+    return;
+  }
+
+  el.innerHTML = records.map(r => {
+    const safeType = typeInfo[r.type] ? r.type : 'other';
+    const diff = daysFromToday(r.date);
+    const past = diff < 0;
+    let badgeClass, badgeText;
+    if (diff < 0) { badgeClass = 'badge-past'; badgeText = `已过 ${-diff} 天`; }
+    else if (diff === 0) { badgeClass = 'badge-today'; badgeText = '今天'; }
+    else if (diff <= 7) { badgeClass = 'badge-today'; badgeText = `还有 ${diff} 天`; }
+    else { badgeClass = 'badge-upcoming'; badgeText = `还有 ${diff} 天`; }
+
+    return `
+    <div class="reminder-item ${safeType}${past ? ' past' : ''}">
+      <div class="reminder-icon">${typeInfo[safeType].icon}</div>
+      <div class="reminder-meta">
+        <div class="r-note">${escapeHtml(r.note)}</div>
+        <div class="r-date">📅 ${formatDate(r.date)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+        <span class="reminder-badge ${badgeClass}">${badgeText}</span>
+        <button type="button" class="btn-icon" onclick="deleteReminder(${r.id})" title="删除">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Lightbox ───────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ── Init ───────────────────────────────────
+renderDiary();
+renderHealth();
+renderReminder();
+</script>
+</body>
+</html>
